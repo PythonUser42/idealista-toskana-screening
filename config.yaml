@@ -1,0 +1,99 @@
+# =====================================================================
+#  Konfiguration: Immobilien-Screening Toskana (Idealista)
+#  Alle Such-Kriterien und Parameter an EINER Stelle. Anpassbar ohne Code.
+# =====================================================================
+
+# --- Apify-Actor, der Idealista scrapt -------------------------------
+apify:
+  # Actor-ID (Format: "user/actor-name"). pay-per-event, keine Monatsmiete.
+  # Alternativen: "dz_omar/idealista-scraper-api", "lukass/idealista-scraper"
+  actor_id: "memo23/idealista-scraper"
+  # RESIDENTIAL ist Pflicht, sonst blockt DataDome sofort.
+  proxy_group: "RESIDENTIAL"
+  # Max. Ergebnisse pro Lauf (Kostenbremse, ~0,50 $/1000).
+  max_items: 200
+  # Auf idealista.it die Filter setzen (Haeuser, Verkauf, Gebiet, Preis)
+  # und die fertige Such-URL hier einsetzen. Mehrere URLs moeglich.
+  # Platzhalter unten -> vor erstem Echtlauf ersetzen (siehe README).
+  start_urls:
+    # Provinz (Umgebung), NICHT nur die Stadt -> "-provincia"
+    - "https://www.idealista.it/de/vendita-case/pisa-provincia/con-prezzo_1500000/"
+    - "https://www.idealista.it/de/vendita-case/lucca-provincia/con-prezzo_1500000/"
+
+# --- Harte Kriterien -------------------------------------------------
+criteria:
+  # Maximalpreis in Euro.
+  max_price: 1500000
+  # Erlaubte Objekttypen (Teilstring-Match, lowercase) gegen Idealistas
+  # Taxonomie: chalet=Villa/villetta, countryhouse=Casale/Rustico.
+  allowed_types:
+    - "chalet"
+    - "countryhouse"
+    - "villa"
+    - "casale"
+    - "casa indipendente"
+    - "house"
+    - "detached"
+    - "terraced"
+    - "rustico"
+  # Begriffe, die ein Objekt als Wohnung ausschliessen (gewinnen ueber allowed).
+  excluded_types:
+    - "flat"
+    - "penthouse"
+    - "duplex"
+    - "studio"
+    - "apartment"
+    - "appartamento"
+    - "attico"
+
+# --- Fahrzeit-Kriterien (per Auto, OpenRouteService) -----------------
+travel:
+  max_minutes_airport: 30
+  max_minutes_golf: 30
+  # Ziele als [lon, lat] (ORS-Reihenfolge!).
+  airport:
+    name: "Aeroporto di Pisa (PSA)"
+    lonlat: [10.3927, 43.6839]
+  golf_clubs:
+    - name: "Cosmopolitan Golf & Beach Resort (Tirrenia)"
+      lonlat: [10.2870, 43.6107]
+    - name: "Versilia Golf Club (Pietrasanta)"
+      lonlat: [10.2360, 43.9430]
+
+# --- Meerblick-Beurteilung ------------------------------------------
+seaview:
+  # Stufe 1: guenstiger Keyword-Vorfilter (lowercase, Teilstring).
+  keywords:
+    - "vista mare"
+    - "vista sul mare"
+    - "vista sul golfo"
+    - "fronte mare"
+    - "panorama mare"
+    - "affaccio sul mare"
+    - "sea view"
+    - "sea views"
+    - "ocean view"
+    - "meerblick"
+    - "meeresblick"
+    - "blick auf das meer"
+    - "blick aufs meer"
+    - "blick auf die küste"
+    - "blick auf den golf"
+  # true = nur bestaetigten Meerblick ("ja") behalten; false = alle geo-
+  # qualifizierten Haeuser zeigen und nach Meerblick (ja/moeglich/nein) taggen.
+  require: false
+  # Stufe 2: LLM (via OpenRouter) bestaetigt anhand der Beschreibung (+ optional Fotos).
+  use_llm: true
+  # OpenRouter-Modell-ID. MUSS vision-faehig sein (Meerblick = Fotos).
+  # claude-3.5-haiku kann KEINE Bilder. Gut & guenstig: openai/gpt-4o-mini.
+  model: "openai/gpt-4o-mini"
+  # Fotos per Vision pruefen — Meerblick ist visuell, Text nennt ihn oft nicht.
+  use_vision: true
+  # Anzahl Fotos pro Objekt, die das LLM ansieht.
+  vision_photos: 4
+
+# --- Ausgabe ---------------------------------------------------------
+output:
+  data_dir: "data"
+  # Dateiname des Dashboards (im data_dir).
+  dashboard_file: "dashboard.html"

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd-Job: taeglich 08:00 das Screening starten.
+  Installieren:
+    1. <PFAD> unten durch den echten Projektpfad ersetzen
+    2. cp com.user.idealista.plist ~/Library/LaunchAgents/
+    3. launchctl load ~/Library/LaunchAgents/com.user.idealista.plist
+  Stoppen:  launchctl unload ~/Library/LaunchAgents/com.user.idealista.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.user.idealista</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/gregorrubenretzlaff/Desktop/Code/BeispielPlattform/run.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>8</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/gregorrubenretzlaff/Desktop/Code/BeispielPlattform/data/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gregorrubenretzlaff/Desktop/Code/BeispielPlattform/data/launchd.err.log</string>
+</dict>
+</plist>
